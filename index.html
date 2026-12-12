@@ -1789,8 +1789,8 @@ neutralisationAcids.forEach(acid=>neutralisationBases.forEach(base=>{
  const acidCoeff=base.charge/g, baseCoeff=acid.h/g, waterCoeff=acid.h*base.charge/g;
  const cationCount=acid.h/g, anionCount=base.charge/g;
  const saltFormula=base.cation+(cationCount===1?"":toSubscript(cationCount))+(anionCount===1?acid.anion:"("+acid.anion+")"+toSubscript(anionCount));
- const baseFormula=base.cation+(base.charge===1?"":"(OH)"+toSubscript(base.charge));
- const equation=coefficientText(acidCoeff)+String(acid.formula).replace(/[0-9]/g,d=>"₀₁₂₃₄₅₆₇₈₉"[Number(d)])+" + "+coefficientText(baseCoeff)+baseFormula+" → "+saltFormula+" + "+coefficientText(waterCoeff)+"H₂O";
+ const baseFormula=base.cation+"(OH)"+(base.charge===1?"":toSubscript(base.charge));
+ const equation=coefficientText(acidCoeff)+String(acid.formula).replace(/[0-9]/g,d=>"₀₁₂₃₄₅₆₇₈₉"[Number(d)])+" + "+coefficientText(baseCoeff)+baseFormula+" → "+toSubscript(saltFormula)+" + "+coefficientText(waterCoeff)+"H₂O";
  neutralisationReactions.push({
   id:neutralisationReactions.length,name:base.name.replace(" hydroxide","")+" "+acid.anionName,
   acid:acid.name,base:base.name,formula:toSubscript(saltFormula),equation,acidType:acid.h,
@@ -3563,6 +3563,7 @@ function restartQuiz() {
 generateQuizQuestions();
 loadQuestion();
 window.labReady=true;
+renderReactionExplorer();
 updateReactionCount();
 renderCompoundSearch();
 updateBeaker();
