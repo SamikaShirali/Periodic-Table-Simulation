@@ -680,6 +680,21 @@ nav {background:rgba(5,15,31,.78) !important;backdrop-filter:blur(12px);}
  .catalogue-float-beaker,.float-liquid-wave,.float-bubble,.catalogue-orbit {animation:none !important}
 }
 
+
+/* ADDITIONAL OFFLINE REACTION EXPLORER — keeps the existing theme */
+.reaction-explorer{margin-top:18px;padding:18px;border:1px solid rgba(84,229,223,.28);border-radius:16px;background:linear-gradient(145deg,rgba(20,40,58,.94),rgba(10,24,40,.94));box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.reaction-explorer h3{margin:0 0 7px;color:var(--cyan)}
+.reaction-explorer-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.55fr);gap:9px;margin:13px 0}
+.reaction-explorer-tools input,.reaction-explorer-tools select{min-width:0;width:100%;padding:10px;border-radius:9px;border:1px solid rgba(84,229,223,.28);background:#0b1c2c;color:var(--text)}
+.reaction-explorer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-top:12px}
+.reaction-card{padding:12px;text-align:left;border:1px solid rgba(84,229,223,.2);border-radius:11px;background:rgba(27,53,73,.72);color:var(--text);cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.reaction-card:hover,.reaction-card:focus-visible{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 0 18px rgba(84,229,223,.16);outline:none}
+.reaction-card strong,.reaction-card small{display:block}.reaction-card small{margin-top:6px;color:var(--muted)}
+.reaction-equation{font-size:1.02rem;font-weight:700;line-height:1.7;overflow-wrap:anywhere;color:#eaf7ff}
+.reaction-detail{margin-top:14px;padding:15px;border-radius:12px;background:rgba(3,13,25,.72);border:1px solid rgba(84,229,223,.3);min-height:90px}
+.reaction-explorer-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.reaction-explorer-pager button{padding:8px 13px;border-radius:9px}
+@media(max-width:520px){.reaction-explorer-tools{grid-template-columns:1fr}.reaction-explorer{padding:13px}}
 </style>
 
 <style>
@@ -986,6 +1001,27 @@ footer .samika-footer-credit{margin:10px 0 0;color:#e4d7ff;font-size:15px;font-w
     <div id="labMessage" class="panel">
      Welcome to Periodic Lab. Select two elements to begin.
     </div>
+    <section class="reaction-explorer" aria-labelledby="reactionExplorerTitle">
+     <h3 id="reactionExplorerTitle">⚗️ Reaction Discovery Lab</h3>
+     <p class="muted">Explore 500 additional balanced acid–base neutralisation examples. Search by acid, salt, formula, or filter by acid type. These are offline learning models, not experiment instructions.</p>
+     <div class="reaction-explorer-tools">
+      <input id="reactionLibrarySearch" type="search" placeholder="Search reactions, names or formulas..." oninput="renderReactionExplorer()">
+      <select id="reactionLibraryFilter" onchange="renderReactionExplorer()" aria-label="Filter by acid type">
+       <option value="all">All acid types</option><option value="1">Monoprotic acids</option><option value="2">Diprotic acids</option><option value="3">Triprotic acids</option>
+      </select>
+     </div>
+     <p class="muted" id="reactionLibraryCount" aria-live="polite">Loading reaction models…</p>
+     <div class="reaction-explorer-grid" id="reactionLibraryGrid"></div>
+     <div class="reaction-explorer-pager">
+      <button type="button" onclick="changeReactionExplorerPage(-1)">← Previous</button>
+      <span class="muted" id="reactionLibraryPage">Page 1</span>
+      <button type="button" onclick="changeReactionExplorerPage(1)">Next →</button>
+      <button type="button" onclick="showRandomReaction()">🎲 Surprise me</button>
+     </div>
+     <div class="reaction-detail" id="reactionLibraryDetail" aria-live="polite"><b>Select a reaction card</b><p class="muted">Its balanced equation and chemistry notes will appear here.</p></div>
+     <p class="muted">Scientific note: equations are stoichiometric classroom models. Solubility, equilibrium, concentration and reaction conditions can affect what is observed in real systems. Nothing here describes how to carry out an experiment.</p>
+    </section>
+
 
    </div>
   </div>
@@ -1710,6 +1746,85 @@ for (const [key,name,formula,equation,type,state,uses] of extraReactionData) {
  reactions[key] = {name,formula,equation,type,state,appearance,
   properties:`${name} (${formula}) is a ${type.toLowerCase()}. Its physical and chemical behaviour depends on its bonding and structure.`,
   uses, fact:`${formula} is the chemical formula shown for ${name}.`};
+}
+
+
+// 500 additional balanced, offline acid–base neutralisation learning examples.
+// Generated from named acids and hydroxide bases using charge balance; no lab procedure is included.
+const neutralisationAcids = [
+ {name:"Hydrochloric acid",formula:"HCl",anion:"Cl",anionName:"chloride",h:1},
+ {name:"Hydrobromic acid",formula:"HBr",anion:"Br",anionName:"bromide",h:1},
+ {name:"Hydroiodic acid",formula:"HI",anion:"I",anionName:"iodide",h:1},
+ {name:"Nitric acid",formula:"HNO3",anion:"NO3",anionName:"nitrate",h:1},
+ {name:"Nitrous acid",formula:"HNO2",anion:"NO2",anionName:"nitrite",h:1},
+ {name:"Chloric acid",formula:"HClO3",anion:"ClO3",anionName:"chlorate",h:1},
+ {name:"Perchloric acid",formula:"HClO4",anion:"ClO4",anionName:"perchlorate",h:1},
+ {name:"Acetic acid",formula:"HC2H3O2",anion:"C2H3O2",anionName:"acetate",h:1},
+ {name:"Formic acid",formula:"HCHO2",anion:"CHO2",anionName:"formate",h:1},
+ {name:"Benzoic acid",formula:"HC7H5O2",anion:"C7H5O2",anionName:"benzoate",h:1},
+ {name:"Lactic acid",formula:"HC3H5O3",anion:"C3H5O3",anionName:"lactate",h:1},
+ {name:"Propionic acid",formula:"HC3H5O2",anion:"C3H5O2",anionName:"propionate",h:1},
+ {name:"Sulfuric acid",formula:"H2SO4",anion:"SO4",anionName:"sulfate",h:2},
+ {name:"Sulfurous acid",formula:"H2SO3",anion:"SO3",anionName:"sulfite",h:2},
+ {name:"Carbonic acid",formula:"H2CO3",anion:"CO3",anionName:"carbonate",h:2},
+ {name:"Oxalic acid",formula:"H2C2O4",anion:"C2O4",anionName:"oxalate",h:2},
+ {name:"Tartaric acid",formula:"H2C4H4O6",anion:"C4H4O6",anionName:"tartrate",h:2},
+ {name:"Succinic acid",formula:"H2C4H4O4",anion:"C4H4O4",anionName:"succinate",h:2},
+ {name:"Maleic acid",formula:"H2C4H2O4",anion:"C4H2O4",anionName:"maleate",h:2},
+ {name:"Phosphoric acid",formula:"H3PO4",anion:"PO4",anionName:"phosphate",h:3}
+];
+const neutralisationBases = [
+ {name:"lithium hydroxide",cation:"Li",charge:1},{name:"sodium hydroxide",cation:"Na",charge:1},{name:"potassium hydroxide",cation:"K",charge:1},{name:"rubidium hydroxide",cation:"Rb",charge:1},{name:"caesium hydroxide",cation:"Cs",charge:1},
+ {name:"magnesium hydroxide",cation:"Mg",charge:2},{name:"calcium hydroxide",cation:"Ca",charge:2},{name:"strontium hydroxide",cation:"Sr",charge:2},{name:"barium hydroxide",cation:"Ba",charge:2},{name:"zinc hydroxide",cation:"Zn",charge:2},
+ {name:"copper(II) hydroxide",cation:"Cu",charge:2},{name:"iron(II) hydroxide",cation:"Fe",charge:2},{name:"nickel(II) hydroxide",cation:"Ni",charge:2},{name:"cobalt(II) hydroxide",cation:"Co",charge:2},{name:"manganese(II) hydroxide",cation:"Mn",charge:2},
+ {name:"aluminium hydroxide",cation:"Al",charge:3},{name:"iron(III) hydroxide",cation:"Fe",charge:3},{name:"chromium(III) hydroxide",cation:"Cr",charge:3},{name:"gallium hydroxide",cation:"Ga",charge:3},{name:"indium hydroxide",cation:"In",charge:3},
+ {name:"silver hydroxide",cation:"Ag",charge:1},{name:"cadmium hydroxide",cation:"Cd",charge:2},{name:"lead(II) hydroxide",cation:"Pb",charge:2},{name:"tin(II) hydroxide",cation:"Sn",charge:2},{name:"bismuth(III) hydroxide",cation:"Bi",charge:3}
+];
+const toSubscript = value => String(value).replace(/[0-9]/g,d=>"₀₁₂₃₄₅₆₇₈₉"[Number(d)]);
+const gcdReaction = (a,b) => b ? gcdReaction(b,a%b) : a;
+const coefficientText = n => n===1 ? "" : String(n)+" ";
+const neutralisationReactions = [];
+neutralisationAcids.forEach(acid=>neutralisationBases.forEach(base=>{
+ const g=gcdReaction(acid.h,base.charge);
+ const acidCoeff=base.charge/g, baseCoeff=acid.h/g, waterCoeff=acid.h*base.charge/g;
+ const cationCount=acid.h/g, anionCount=base.charge/g;
+ const saltFormula=base.cation+(cationCount===1?"":toSubscript(cationCount))+(anionCount===1?acid.anion:"("+acid.anion+")"+toSubscript(anionCount));
+ const baseFormula=base.cation+"(OH)"+(base.charge===1?"":toSubscript(base.charge));
+ const equation=coefficientText(acidCoeff)+String(acid.formula).replace(/[0-9]/g,d=>"₀₁₂₃₄₅₆₇₈₉"[Number(d)])+" + "+coefficientText(baseCoeff)+baseFormula+" → "+toSubscript(saltFormula)+" + "+coefficientText(waterCoeff)+"H₂O";
+ neutralisationReactions.push({
+  id:neutralisationReactions.length,name:base.name.replace(" hydroxide","")+" "+acid.anionName,
+  acid:acid.name,base:base.name,formula:toSubscript(saltFormula),equation,acidType:acid.h,
+  category:"Acid–base neutralisation",
+  explanation:"This is a charge-balanced neutralisation model. The acid supplies "+acid.h+" ionisable hydrogen ion"+(acid.h===1?"":"s")+", while "+base.name+" supplies a "+base.charge+"+ metal ion. The salt formula follows charge neutrality; water is also formed.",
+  note:"This is a paper-and-pencil stoichiometry example only. Actual solubility and equilibrium depend on the substances and conditions."
+ });
+}));
+let reactionExplorerPage=0;
+let reactionExplorerMatches=neutralisationReactions;
+function renderReactionExplorer(){
+ const search=document.getElementById("reactionLibrarySearch"),filter=document.getElementById("reactionLibraryFilter"),grid=document.getElementById("reactionLibraryGrid");
+ if(!search||!filter||!grid)return;
+ const q=search.value.trim().toLowerCase(),f=filter.value;
+ reactionExplorerMatches=neutralisationReactions.filter(r=>(f==="all"||String(r.acidType)===f)&&(!q||[r.name,r.acid,r.base,r.formula,r.equation].join(" ").toLowerCase().includes(q)));
+ const pages=Math.max(1,Math.ceil(reactionExplorerMatches.length/12));reactionExplorerPage=Math.min(reactionExplorerPage,pages-1);
+ const shown=reactionExplorerMatches.slice(reactionExplorerPage*12,(reactionExplorerPage+1)*12);
+ grid.innerHTML=shown.map(r=>'<button type="button" class="reaction-card" onclick="selectReactionExplorerItem('+r.id+')"><strong>'+escapeCatalogueText(r.name)+'</strong><span class="reaction-equation">'+escapeCatalogueText(r.formula)+'</span><small>'+escapeCatalogueText(r.acid)+' + '+escapeCatalogueText(r.base)+'</small></button>').join("")||'<p class="muted">No matching reactions. Try another search.</p>';
+ document.getElementById("reactionLibraryCount").textContent="Showing "+(reactionExplorerMatches.length?reactionExplorerPage*12+1:0)+"–"+Math.min((reactionExplorerPage+1)*12,reactionExplorerMatches.length)+" of "+reactionExplorerMatches.length+" matching examples · "+neutralisationReactions.length+" total offline reaction models.";
+ document.getElementById("reactionLibraryPage").textContent="Page "+(reactionExplorerPage+1)+" of "+pages;
+}
+function selectReactionExplorerItem(id){
+ const r=neutralisationReactions[Number(id)];if(!r)return;
+ const detail=document.getElementById("reactionLibraryDetail");
+ detail.innerHTML='<h4>'+escapeCatalogueText(r.name)+'</h4><p class="reaction-equation">'+escapeCatalogueText(r.equation)+'</p><p><b>Reaction family:</b> '+escapeCatalogueText(r.category)+'</p><p>'+escapeCatalogueText(r.explanation)+'</p><p class="muted">'+escapeCatalogueText(r.note)+'</p>';
+ detail.animate([{opacity:.55,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:260});
+}
+function changeReactionExplorerPage(delta){
+ const pages=Math.max(1,Math.ceil(reactionExplorerMatches.length/12));reactionExplorerPage=Math.max(0,Math.min(pages-1,reactionExplorerPage+delta));renderReactionExplorer();
+}
+function showRandomReaction(){
+ const pool=reactionExplorerMatches.length?reactionExplorerMatches:neutralisationReactions;
+ const item=pool[Math.floor(Math.random()*pool.length)];if(!item)return;
+ reactionExplorerPage=Math.floor(reactionExplorerMatches.indexOf(item)/12);renderReactionExplorer();selectReactionExplorerItem(item.id);
 }
 
 // Replace vague placeholder uses with real-world examples where established.
@@ -3448,6 +3563,7 @@ function restartQuiz() {
 generateQuizQuestions();
 loadQuestion();
 window.labReady=true;
+renderReactionExplorer();
 updateReactionCount();
 renderCompoundSearch();
 updateBeaker();
