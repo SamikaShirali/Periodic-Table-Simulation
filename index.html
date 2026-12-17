@@ -3657,5 +3657,118 @@ highlightBondingElements();
 
 
 
+
+<style id="periodic-lab-3d-performance-v1">
+/* 3D_DEPTH_AND_PERFORMANCE_V1 — preserve the existing Periodic Lab layout and palette */
+:root { --depth-shadow: 0 18px 34px rgba(0,0,0,.38); }
+
+/* Keep the space scene atmospheric without continuously repainting several huge blurred layers. */
+.space-nebula, .space-nebula-three, .space-nebula-four {
+  filter: none !important;
+  mix-blend-mode: normal !important;
+  opacity: .22 !important;
+  animation: none !important;
+  will-change: auto !important;
+}
+.space-nebula-one { background: radial-gradient(ellipse,rgba(107,83,177,.36),rgba(67,72,139,.13) 42%,transparent 72%) !important; }
+.space-nebula-two { background: radial-gradient(ellipse,rgba(49,117,153,.32),rgba(37,76,133,.12) 45%,transparent 74%) !important; }
+.space-nebula-three, .space-nebula-four { display:none !important; }
+.space-galaxy, .space-dust { animation:none !important; filter:none !important; opacity:.22 !important; }
+.space-stars { will-change:auto !important; }
+.space-stars-far { animation: starsFloatFar 150s linear infinite !important; }
+.space-stars-near { animation: starsFloatNear 115s linear infinite !important; }
+.space-scene::before, .space-scene::after { filter:none !important; opacity:.12 !important; }
+.space-shooting-stars::before, .space-shooting-stars::after { animation-duration:32s !important; }
+
+/* Reduce expensive blur/backdrop repaints while retaining the translucent glass look. */
+header, nav, .panel { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+.panel { box-shadow: 0 12px 26px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.035); }
+
+/* Beaker: layered glass, meniscus, inner reflections and a soft contact shadow. */
+.lab-room { perspective:1000px; perspective-origin:50% 45%; }
+.machine { transform:translateZ(10px); box-shadow:0 18px 28px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.10), inset 0 -10px 20px rgba(0,0,0,.12); }
+.beaker {
+  transform:rotateX(5deg) rotateY(-7deg) translateZ(18px);
+  transform-style:preserve-3d;
+  border:3px solid rgba(190,246,255,.82);
+  border-top:0;
+  background:linear-gradient(90deg,rgba(255,255,255,.19),rgba(100,220,245,.035) 18%,rgba(255,255,255,.10) 48%,rgba(20,140,180,.07) 78%,rgba(255,255,255,.20)),linear-gradient(180deg,rgba(255,255,255,.07),rgba(28,160,190,.08));
+  box-shadow:inset 9px 0 13px rgba(255,255,255,.10),inset -8px 0 12px rgba(0,0,0,.18),0 18px 26px rgba(0,0,0,.30),0 0 22px rgba(81,229,223,.18);
+}
+.beaker:before {
+  height:0; border-top:3px solid rgba(210,250,255,.95);
+  box-shadow:0 -2px 8px rgba(135,238,255,.25);
+}
+.beaker:after {
+  content:"";position:absolute;z-index:1;pointer-events:none;
+  left:10px;top:14px;width:10px;height:72%;
+  border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.02));
+  filter:none;opacity:.7;
+}
+.liquid {
+  z-index:0;
+  background:linear-gradient(180deg,rgba(173,255,249,.68),rgba(42,204,211,.48) 16%,rgba(12,112,165,.78) 100%);
+  box-shadow:inset 0 8px 12px rgba(210,255,255,.18),0 -4px 14px rgba(67,226,232,.16);
+}
+.beaker-label,.beaker-symbols {text-shadow:0 2px 8px rgba(0,0,0,.48);transform:translateZ(8px);}
+.magnify {
+  transform:perspective(600px) rotateY(-9deg) rotateX(5deg);
+  box-shadow:inset 0 0 0 5px rgba(220,255,255,.12),inset 0 0 26px rgba(255,255,255,.18),0 18px 28px rgba(0,0,0,.34),0 0 24px rgba(84,229,223,.28);
+  background:radial-gradient(circle at 35% 28%,rgba(180,255,250,.7),rgba(61,143,156,.72) 34%,#10283b 78%);
+}
+.scope {filter:drop-shadow(0 12px 10px rgba(0,0,0,.36)) drop-shadow(0 0 8px rgba(84,229,223,.35));}
+.element {
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -5px 10px rgba(0,0,0,.12),0 3px 7px rgba(0,0,0,.18);
+  transform:translateZ(0);
+}
+.element:hover {transform:translateY(-3px) scale(1.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 9px 18px rgba(0,0,0,.30);}
+.element.bond-available {animation:partnerGlow 2.2s ease-in-out infinite alternate;}
+button {transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;}
+.bubble {animation-duration:1.8s;}
+.catalogue-float-beaker {filter:drop-shadow(0 5px 5px rgba(0,0,0,.24));}
+.catalogue-float-beaker svg {filter:drop-shadow(0 0 5px rgba(67,215,255,.22));}
+@media (max-width:850px) {
+  .space-nebula-one,.space-nebula-two {opacity:.15 !important;}
+  .beaker {transform:rotateX(3deg) translateZ(8px);}
+}
+@media (prefers-reduced-motion:reduce) {
+  .space-stars,.space-nebula,.space-galaxy,.space-dust,.space-shooting-stars::before,.space-shooting-stars::after,
+  .catalogue-float-beaker,.float-liquid-wave,.float-bubble,.catalogue-orbit,.element.bond-available,.bubble {
+    animation:none !important;
+  }
+  * {scroll-behavior:auto !important;transition-duration:.01ms !important;}
+}
+</style>
+<script>
+/* PAUSE_DECORATIVE_MOTION_WHEN_NOT_VISIBLE_V1 */
+(function(){
+  const motionTargets = '.space-stars,.space-shooting-stars,.catalogue-float-beaker,.float-liquid-wave,.float-bubble,.catalogue-orbit';
+  function pauseOffscreen(){
+    if(!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        entry.target.style.animationPlayState = entry.isIntersecting ? 'running' : 'paused';
+      });
+    },{rootMargin:'80px'});
+    document.querySelectorAll(motionTargets).forEach(node=>observer.observe(node));
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',pauseOffscreen,{once:true});
+  else pauseOffscreen();
+  document.addEventListener('visibilitychange',()=>{
+    document.documentElement.classList.toggle('lab-tab-hidden',document.hidden);
+  });
+})();
+</script>
+<style>
+html.lab-tab-hidden .space-stars,
+html.lab-tab-hidden .space-shooting-stars::before,
+html.lab-tab-hidden .space-shooting-stars::after,
+html.lab-tab-hidden .catalogue-float-beaker,
+html.lab-tab-hidden .float-liquid-wave,
+html.lab-tab-hidden .float-bubble,
+html.lab-tab-hidden .catalogue-orbit {animation-play-state:paused !important;}
+</style>
+
 </body>
 </html>
